@@ -1,11 +1,15 @@
 
 import bcrypt from "bcryptjs";
-import type { IUser } from "./auth.interface";
+import { isValidRole, type IUser } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 import AppError from "../../utils/appError";
 
 const createUser = async (payload: IUser) => {
-  try {
+      // 1. Validate role
+      const role = payload.role ?? "attendee";
+  if (!isValidRole(role)) {
+    throw new AppError(400, "Invalid user role");
+  }
     // 1. Check whether email already exists
     const existingUser = await authRepository.findUserByEmail(
       payload.email
@@ -29,19 +33,7 @@ const createUser = async (payload: IUser) => {
 
     return user;
 
-  } catch (error) {
-    if (
-      error &&
-      typeof error === "object" &&
-      "code" in error &&
-      error.code === "23514"
-    ) {
-      throw new AppError(400, "Invalid user role");
-    }
-
-    throw error;
-  }
-};
+  } ;
 
 export const authService = {
   createUser,
