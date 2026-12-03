@@ -1,0 +1,33 @@
+{
+  "name": "event-booking-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muntasir-mahmud-abdullah/event-booking-api.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/muntasir-mahmud-abdullah/event-booking-api/issues"
+  },
+  "homepage": "https://github.com/muntasir-mahmud-abdullah/event-booking-api#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "dev-xcg": "^1.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.6",
+    "@types/pg": "^8.23.1",
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
