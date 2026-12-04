@@ -7,7 +7,6 @@ const findUserByEmail = async (email: string) => {
      WHERE email = $1`,
     [email],
   );
-
   return result.rows[0] ?? null;
 };
 const create = async (payload: IUser) => {
