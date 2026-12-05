@@ -29,9 +29,6 @@ const create = async (payload: IEvent) => {
         payload.organizer_id, // $9
       ],
     );
-    if(result.rowCount === 0)  {
-      throw new AppError(400,"event creation failed")
-    }
     return result.rows[0];
   };
 const findAll = async () => {};
