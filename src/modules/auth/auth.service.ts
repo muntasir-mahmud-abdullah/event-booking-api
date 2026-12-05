@@ -2,10 +2,13 @@ import bcrypt from "bcryptjs";
 import { isValidRole, type IUser } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 import AppError from "../../utils/appError";
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
 import config from "../../config/env";
 
 const createUser = async (payload: IUser) => {
+  if (!payload.name || !payload.email || !payload.password) {
+    throw new AppError(400, "Invalid Input");
+  }
   //? 1. Validate role
   const role = payload.role ?? "attendee";
   if (!isValidRole(role)) {
@@ -13,7 +16,6 @@ const createUser = async (payload: IUser) => {
   }
   //? 1. Check whether email already exists
   const existingUser = await authRepository.findUserByEmail(payload.email);
-
   if (existingUser) {
     throw new AppError(409, "Email already exists");
   }
@@ -30,20 +32,24 @@ const createUser = async (payload: IUser) => {
   return user;
 };
 
-const loginUser = async(payload: IUser) => {
-  const user:IUser = await authRepository.findUserByEmail(payload.email);
-  if(!user){
-     throw new AppError(401,"invalid email or password");
-  } 
-  if(!bcrypt.compare(payload.password,user.password)){
-     throw new AppError(401,"invalid email or password");
+const loginUser = async (payload: IUser) => {
+  const user: IUser = await authRepository.findUserByEmail(payload.email);
+  if (!user) {
+    throw new AppError(401, "invalid email or password");
   }
-  const jwtPayload = {email:payload.email, role:user.role};
-  const generatedToken = jwt.sign(jwtPayload,config.jwt_secret,{ expiresIn: "1d" });
-  return {token:generatedToken,user};
 
-}
+  const vaildPassword = await bcrypt.compare(payload.password, user.password);
+  if (!vaildPassword) {
+    throw new AppError(401, "invalid email or password");
+  }
+  const jwtPayload = { id: user.id, role: user.role };
+  const generatedToken = jwt.sign(jwtPayload, config.jwt_secret, {
+    expiresIn: "1d",
+  });
+  return { token: generatedToken, user };
+};
 
 export const authService = {
-  createUser,loginUser
+  createUser,
+  loginUser,
 };

@@ -1,10 +1,9 @@
 import { Pool } from "pg";
 import config from "./env";
 export const pool = new Pool({ connectionString: config.connecting_string });
-export const initDB = async() => {
-    
-    try {
-        await pool.query(`
+export const initDB = async () => {
+  try {
+    await pool.query(`
         CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         name VARCHAR(255),
@@ -15,7 +14,8 @@ export const initDB = async() => {
         updated_at TIMESTAMP DEFAULT NOW()
         );
             `);
-        console.log('database connected')
-    } catch (error) {        console.log(error)
-    }
-}
+    console.log("database connected");
+  } catch (error) {
+    console.log(error);
+  }
+};

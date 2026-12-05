@@ -1,7 +1,7 @@
 export type UserRole = "attendee" | "organizer";
 
 export interface IUser {
-  id:string;
+  id: number;
   name: string;
   email: string;
   password: string;
