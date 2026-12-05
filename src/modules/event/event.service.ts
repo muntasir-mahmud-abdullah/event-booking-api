@@ -1,6 +1,11 @@
 import type { IEvent } from "./event.interface";
+import { eventRepository } from "./event.repository";
 
-const createEvent = async (payload: IEvent) => {};
+const createEvent = async (payload: IEvent,organizerId:number) => {
+  const eventData = {...payload,organizer_id: organizerId, available_seats: payload.total_seats}
+  const event = await eventRepository.create(eventData);
+  return event;
+};
 
 const getEvents = async () => {};
 
