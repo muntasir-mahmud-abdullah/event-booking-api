@@ -38,7 +38,22 @@ if (!Number.isSafeInteger(eventId) || eventId <= 0) {
   });
 };
 
-const updateEvent = async (req: Request, res: Response) => {};
+const updateEvent = async (req: Request, res: Response) => {
+  const eventId = Number(req.params.id);
+  const organizerId = req.user!.id;
+
+  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+  throw new AppError(400, "Invalid event ID");
+}
+
+  const result = await eventService.updateEvent(req.body,organizerId,eventId);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    data: result,
+    message: "Event updated successfully",
+  })
+};
 
 const deleteEvent = async (req: Request, res: Response) => {};
 

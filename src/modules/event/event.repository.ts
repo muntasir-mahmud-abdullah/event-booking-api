@@ -72,7 +72,38 @@ const findById = async (id: number) => {
   return result.rows[0];
 };
 
-const update = async (id: string, payload: IEvent) => {};
+ const update = async (id: number, payload: Partial<IEvent>,availableSeats: number) => {
+  const result = await pool.query(
+    `
+    UPDATE events
+    SET
+      title = COALESCE($1, title),
+      description = COALESCE($2, description),
+      category = COALESCE($3, category),
+      date = COALESCE($4, date),
+      location = COALESCE($5, location),
+      total_seats = COALESCE($6, total_seats),
+      price = COALESCE($7, price),
+      available_seats = $8,
+      updated_at = NOW()
+    WHERE id = $9
+    RETURNING *
+    `,
+    [
+      payload.title,
+      payload.description,
+      payload.category,
+      payload.date,
+      payload.location,
+      payload.total_seats,
+      payload.price,
+      availableSeats,
+      id,
+    ]
+  );
+
+  return result.rows[0];
+};
 
 const deleteById = async (id: string) => {};
 
