@@ -71,7 +71,10 @@ const createBooking = async (
   }
 };
 
-const getBookings = async () => {};
+const getBookings = async (attendeeId: string) => {
+    const result = await bookingRepository.findAll(attendeeId);
+    return result;
+};
 
 const getBookingById = async (id: string) => {};
 

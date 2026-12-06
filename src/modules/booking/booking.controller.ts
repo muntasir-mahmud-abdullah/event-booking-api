@@ -7,13 +7,21 @@ const createBooking = async (req: Request, res: Response) => {
   sendResponse(res,{
     statusCode:201,
     success:true,
-    message:"event successfully booked",
+    message:"Tickets booked successfully",
     data:result,
 
   })
 };
 
-const getBookings = async (req: Request, res: Response) => {};
+const getBookings = async (req: Request, res: Response) => {
+  const result = await bookingService.getBookings(req.user!.id);
+  sendResponse(res,{
+    statusCode:200,
+    success:true,
+    message:"Tickets retrieved successfully",
+    data:result
+  })
+};
 
 const getBookingById = async (req: Request, res: Response) => {};
 

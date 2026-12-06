@@ -25,7 +25,13 @@ const create = async (client:PoolClient,payload: IBooking, attendeeId: number) =
   return result.rows[0];
 };
 
-const findAll = async () => {};
+const findAll = async (attendeeId: string) => {
+  const result = await pool.query(`
+    SELECT * FROM bookings WHERE attendee_id = $1
+    `, [attendeeId]);
+    console.log(result.rows)
+    return result.rows;
+};
 
 const findById = async (id: string) => {};
 
