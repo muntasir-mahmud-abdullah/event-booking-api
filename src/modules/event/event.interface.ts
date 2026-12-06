@@ -7,7 +7,7 @@ export interface IEvent {
   location: string;
   total_seats: number;
   available_seats: number;
-  price: string;
+  price: number;
   organizer_id: number;
   created_at: Date;
   updated_at: Date;

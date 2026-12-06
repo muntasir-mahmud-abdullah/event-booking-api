@@ -1,1 +1,6 @@
-export interface IBooking {}
+export interface IBooking {
+    event_id: number;
+    tickets_booked: number;
+    total_price: number;
+    status: string;
+}
