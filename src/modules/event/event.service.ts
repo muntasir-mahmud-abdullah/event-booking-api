@@ -1,24 +1,23 @@
 import AppError from "../../utils/appError";
-import type { IEvent } from "./event.interface";
+import type { EventCreateInput, EventInsertInput, EventUpdateInput, IEvent } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
-const createEvent = async (payload: IEvent, organizerId: number) => {
-  const eventData = {
+const createEvent = async (payload: EventCreateInput, organizerId: number):Promise<IEvent>  => {
+  const eventData: EventInsertInput = {
     ...payload,
     organizer_id: organizerId,
     available_seats: payload.total_seats,
   };
-  const event: Partial<IEvent> = await eventRepository.create(eventData);
-  return event;
+  return await eventRepository.create(eventData);
 };
 
-const getEvents = async () => {
-  const result = await eventRepository.findAll();
-  return result.rows;
+const getEvents =  () => {
+  return eventRepository.findAll();
+  
 };
 
-const getEventById = async (id: number) => {
-  const result = await eventRepository.findById(id);
+const getEventById =  (id: number) => {
+  const result = eventRepository.findById(id);
   if (!result) {
     throw new AppError(404, "event not found");
   }
@@ -26,10 +25,13 @@ const getEventById = async (id: number) => {
 };
 
 const updateEvent = async (
-  payload: Partial<IEvent>,
+  payload: EventUpdateInput,
   organizerId: number,
   eventId: number,
 ) => {
+  if (Object.keys(payload).length === 0) {
+  throw new AppError(400, "At least one field is required for update");
+}
   const event: IEvent = await getEventById(eventId);
   if (event.organizer_id !== organizerId) {
     throw new AppError(403, "forbidden access");
@@ -51,6 +53,9 @@ const updateEvent = async (
     payload,
     newAvailableSeats,
   );
+    if (!result) {
+    throw new AppError(404, "event not found");
+  }
   return result;
 };
 

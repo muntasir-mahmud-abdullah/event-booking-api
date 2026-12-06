@@ -1,8 +1,8 @@
 import { pool } from "../../config/db";
 import AppError from "../../utils/appError";
-import type { IEvent } from "./event.interface";
+import type { EventInsertInput, IEvent } from "./event.interface";
 
-const create = async (payload: IEvent) => {
+const create = async (payload: EventInsertInput) => {
   const result = await pool.query(
     `INSERT INTO events (
       title,
@@ -35,7 +35,7 @@ const findAll = async () => {
   const result = await pool.query(`
     SELECT * FROM events
     `);
-  return result;
+  return result.rows;
 };
 
 const findById = async (id: number) => {
@@ -115,7 +115,7 @@ const deleteById = async (id: number) => {
     DELETE FROM events WHERE id = $1`,
     [id],
   );
-  return result;
+  return result.rows[0];
 };
 
 export const eventRepository = {
