@@ -53,9 +53,25 @@ const findAll = async (attendeeId: string) => {
   return result.rows;
 };
 
-const findById = async (id: string) => {};
+const findById = async (id: number) => {
+  const result = await pool.query(`
+    SELECT * FROM bookings WHERE id = $1
+    `,[id]);
+    return result.rows[0];
+};
 
-const update = async (id: string, payload: IBooking) => {};
+const update = async (id: number) => {
+    const result = await pool.query(
+    `
+    UPDATE bookings
+    SET
+      status = 'cancelled',
+      updated_at = NOW()
+    WHERE id = $1
+    RETURNING *
+    `,[id]);
+    return result.rows[0];
+};
 
 const deleteById = async (id: string) => {};
 

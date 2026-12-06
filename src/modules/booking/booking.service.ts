@@ -72,20 +72,31 @@ const createBooking = async (
 };
 
 const getBookings = async (attendeeId: string) => {
-    const result = await bookingRepository.findAll(attendeeId);
-    return result;
+  const result = await bookingRepository.findAll(attendeeId);
+  return result;
 };
 
-const getBookingById = async (id: string) => {};
-
-const updateBooking = async (id: string, payload: IBooking) => {};
-
-const deleteBooking = async (id: string) => {};
+const updateBooking = async (
+  id: number,
+  attendeeId: number,
+) => {
+  const booking = await bookingRepository.findById(id);
+  if (booking.attendee_id !== attendeeId) {
+    throw new AppError(403, "Forbidden access");
+  }
+  const event = await eventRepository.findById(booking.event_id);
+  if (event.date.getTime() <= Date.now()) {
+    throw new AppError(400, "Cannot modify an event that has already passed");
+  }
+  if (booking.status === "cancelled") {
+    throw new AppError(409, "booking already cancelled");
+  }
+  const result = await bookingRepository.update(id);
+  return result;
+};
 
 export const bookingService = {
   createBooking,
   getBookings,
-  getBookingById,
-  updateBooking,
-  deleteBooking,
+  updateBooking
 };

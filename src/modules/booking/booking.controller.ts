@@ -23,16 +23,21 @@ const getBookings = async (req: Request, res: Response) => {
   })
 };
 
-const getBookingById = async (req: Request, res: Response) => {};
 
-const updateBooking = async (req: Request, res: Response) => {};
-
-const deleteBooking = async (req: Request, res: Response) => {};
+const updateBooking = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const attendeeId = req.user!.id;
+  const result = await bookingService.updateBooking(id,attendeeId);
+  sendResponse(res,{
+    statusCode:200,
+    success:true,
+    message:"Booking cancelled successfully",
+    data:result
+  })
+}
 
 export const bookingController = {
   createBooking,
   getBookings,
-  getBookingById,
-  updateBooking,
-  deleteBooking,
+  updateBooking
 };
