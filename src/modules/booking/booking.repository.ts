@@ -2,7 +2,11 @@ import type { PoolClient } from "pg";
 import { pool } from "../../config/db";
 import type { IBooking } from "./booking.interface";
 
-const create = async (client:PoolClient,payload: IBooking, attendeeId: number) => {
+const create = async (
+  client: PoolClient,
+  payload: IBooking,
+  attendeeId: number,
+) => {
   const result = await client.query(
     `
         INSERT INTO bookings (
@@ -26,11 +30,27 @@ const create = async (client:PoolClient,payload: IBooking, attendeeId: number) =
 };
 
 const findAll = async (attendeeId: string) => {
-  const result = await pool.query(`
-    SELECT * FROM bookings WHERE attendee_id = $1
-    `, [attendeeId]);
-    console.log(result.rows)
-    return result.rows;
+  const result = await pool.query(
+    `SELECT 
+    b.id,
+          json_build_object(
+        'id', e.id,
+        'title', e.title,
+        'date', e.date,
+        'location',e.location
+      ) AS event,
+
+    b.tickets_booked,
+    b.total_price,
+    b.status,
+    b.created_at
+        FROM bookings b
+    JOIN events e ON b.event_id = e.id
+    WHERE b.attendee_id = $1
+    `,
+    [attendeeId],
+  );
+  return result.rows;
 };
 
 const findById = async (id: string) => {};
@@ -49,7 +69,7 @@ const hasConfirmedBookings = async (eventId: number) => {
       AND status = 'confirmed'
     ) AS has_confirmed
     `,
-    [eventId]
+    [eventId],
   );
 
   return result.rows[0].has_confirmed;
@@ -62,7 +82,7 @@ const deleteByEventId = async (eventId: number) => {
     WHERE event_id = $1
     RETURNING id
     `,
-    [eventId]
+    [eventId],
   );
 
   return result.rows;
@@ -75,5 +95,5 @@ export const bookingRepository = {
   update,
   deleteById,
   hasConfirmedBookings,
-  deleteByEventId
+  deleteByEventId,
 };

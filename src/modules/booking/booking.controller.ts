@@ -18,7 +18,7 @@ const getBookings = async (req: Request, res: Response) => {
   sendResponse(res,{
     statusCode:200,
     success:true,
-    message:"Tickets retrieved successfully",
+    message:"Bookings retrieved successfully",
     data:result
   })
 };
