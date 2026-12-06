@@ -1,4 +1,5 @@
 import AppError from "../../utils/appError";
+import { bookingRepository } from "../booking/booking.repository";
 import type { EventCreateInput, EventInsertInput, EventUpdateInput, IEvent } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
@@ -11,13 +12,13 @@ const createEvent = async (payload: EventCreateInput, organizerId: number):Promi
   return await eventRepository.create(eventData);
 };
 
-const getEvents =  () => {
-  return eventRepository.findAll();
+const getEvents =  async() => {
+  return await eventRepository.findAll();
   
 };
 
-const getEventById =  (id: number) => {
-  const result = eventRepository.findById(id);
+const getEventById =  async(id: number) => {
+  const result = await eventRepository.findById(id);
   if (!result) {
     throw new AppError(404, "event not found");
   }
@@ -64,6 +65,20 @@ const deleteEvent = async (eventId: number, organizerId: number) => {
   if (event.organizer_id !== organizerId) {
     throw new AppError(403, "forbidden access");
   }
+
+    // 3. Check confirmed bookings
+  const hasConfirmed =
+    await bookingRepository.hasConfirmedBookings(eventId);
+
+  if (hasConfirmed) {
+    throw new AppError(
+      409,
+      "Cannot delete an event with confirmed bookings"
+    );
+  }
+
+  // 4. Delete booking history
+  await bookingRepository.deleteByEventId(eventId);
   const result = await eventRepository.deleteById(eventId);
 
   if (!result) {

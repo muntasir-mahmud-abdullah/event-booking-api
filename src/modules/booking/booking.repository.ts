@@ -1,8 +1,9 @@
+import type { PoolClient } from "pg";
 import { pool } from "../../config/db";
 import type { IBooking } from "./booking.interface";
 
-const create = async (payload: IBooking, attendeeId: number) => {
-  const result = await pool.query(
+const create = async (client:PoolClient,payload: IBooking, attendeeId: number) => {
+  const result = await client.query(
     `
         INSERT INTO bookings (
     event_id,
@@ -32,10 +33,41 @@ const update = async (id: string, payload: IBooking) => {};
 
 const deleteById = async (id: string) => {};
 
+const hasConfirmedBookings = async (eventId: number) => {
+  const result = await pool.query(
+    `
+    SELECT EXISTS (
+      SELECT 1
+      FROM bookings
+      WHERE event_id = $1
+      AND status = 'confirmed'
+    ) AS has_confirmed
+    `,
+    [eventId]
+  );
+
+  return result.rows[0].has_confirmed;
+};
+
+const deleteByEventId = async (eventId: number) => {
+  const result = await pool.query(
+    `
+    DELETE FROM bookings
+    WHERE event_id = $1
+    RETURNING id
+    `,
+    [eventId]
+  );
+
+  return result.rows;
+};
+
 export const bookingRepository = {
   create,
   findAll,
   findById,
   update,
   deleteById,
+  hasConfirmedBookings,
+  deleteByEventId
 };

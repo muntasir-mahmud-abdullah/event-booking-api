@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import AppError from "../../utils/appError";
 import type { EventInsertInput, IEvent } from "./event.interface";
-
+import type { PoolClient } from "pg";
 const create = async (payload: EventInsertInput) => {
   const result = await pool.query(
     `INSERT INTO events (
@@ -112,9 +112,46 @@ const update = async (
 const deleteById = async (id: number) => {
   const result = await pool.query(
     `
-    DELETE FROM events WHERE id = $1`,
+    DELETE FROM events WHERE id = $1 RETURNING id`,
     [id],
   );
+  return result.rows[0];
+};
+
+const findByIdForUpdate = async (
+  client: PoolClient,
+  id: number
+) => {
+  const result = await client.query(
+    `
+    SELECT *
+    FROM events
+    WHERE id = $1
+    FOR UPDATE
+    `,
+    [id]
+  );
+
+  return result.rows[0];
+};
+const decreaseAvailableSeats = async (
+  client: PoolClient,
+  eventId: number,
+  ticketsBooked: number
+) => {
+  const result = await client.query(
+    `
+    UPDATE events
+    SET
+      available_seats = available_seats - $1,
+      updated_at = NOW()
+    WHERE id = $2
+      AND available_seats >= $1
+    RETURNING *
+    `,
+    [ticketsBooked, eventId]
+  );
+
   return result.rows[0];
 };
 
@@ -124,4 +161,6 @@ export const eventRepository = {
   findById,
   update,
   deleteById,
+  findByIdForUpdate,
+  decreaseAvailableSeats
 };
