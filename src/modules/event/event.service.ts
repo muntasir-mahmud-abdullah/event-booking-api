@@ -26,7 +26,7 @@ const getEventById = async (id: number) => {
 };
 
 const updateEvent = async (
-  payload: IEvent,
+  payload: Partial<IEvent>,
   organizerId: number,
   eventId: number,
 ) => {
@@ -34,27 +34,18 @@ const updateEvent = async (
   if (event.organizer_id !== organizerId) {
     throw new AppError(403, "forbidden access");
   }
-  // 3. Calculate already-booked seats
   const bookedSeats = event.total_seats - event.available_seats;
-
-  // 4. Determine the new total capacity
-  const newTotalSeats = payload.total_seats ?? event.total_seats;
-
-  // 5. Validate new capacity
-  if (!Number.isSafeInteger(newTotalSeats) || newTotalSeats <= 0) {
+  const totalSeats = payload.total_seats ?? event.total_seats;
+  if (!Number.isInteger(totalSeats) || totalSeats <= 0) {
     throw new AppError(400, "Total seats must be a positive integer");
   }
-
-  // 6. Prevent capacity reduction below booked seats
-  if (newTotalSeats < bookedSeats) {
+  if (bookedSeats > totalSeats) {
     throw new AppError(
-      409,
-      "Total seats cannot be less than already-booked seats",
+      400,
+      "Total seats can't be less than ticket already booked!",
     );
   }
-
-  // 7. Recalculate available seats
-  const newAvailableSeats = newTotalSeats - bookedSeats;
+  const newAvailableSeats = totalSeats - bookedSeats;
   const result = await eventRepository.update(
     eventId,
     payload,
@@ -63,7 +54,18 @@ const updateEvent = async (
   return result;
 };
 
-const deleteEvent = async (id: string) => {};
+const deleteEvent = async (eventId: number, organizerId: number) => {
+  const event: IEvent = await getEventById(eventId);
+  if (event.organizer_id !== organizerId) {
+    throw new AppError(403, "forbidden access");
+  }
+  const result = await eventRepository.deleteById(eventId);
+
+  if (!result) {
+    throw new AppError(404, "Event not found");
+  }
+  return result;
+};
 
 export const eventService = {
   createEvent,

@@ -3,8 +3,8 @@ import AppError from "../../utils/appError";
 import type { IEvent } from "./event.interface";
 
 const create = async (payload: IEvent) => {
-    const result = await pool.query(
-      `INSERT INTO events (
+  const result = await pool.query(
+    `INSERT INTO events (
       title,
       description,
       category,
@@ -17,25 +17,25 @@ const create = async (payload: IEvent) => {
     )
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
     RETURNING *`,
-      [
-        payload.title, // $1
-        payload.description, // $2
-        payload.category, // $3
-        payload.location, // $4
-        payload.date, // $5
-        payload.total_seats, // $6
-        payload.available_seats, // $7
-        payload.price, // $8
-        payload.organizer_id, // $9
-      ],
-    );
-    return result.rows[0];
-  };
+    [
+      payload.title, // $1
+      payload.description, // $2
+      payload.category, // $3
+      payload.location, // $4
+      payload.date, // $5
+      payload.total_seats, // $6
+      payload.available_seats, // $7
+      payload.price, // $8
+      payload.organizer_id, // $9
+    ],
+  );
+  return result.rows[0];
+};
 const findAll = async () => {
-  const result =await pool.query(`
+  const result = await pool.query(`
     SELECT * FROM events
-    `)
-    return result;
+    `);
+  return result;
 };
 
 const findById = async (id: number) => {
@@ -66,13 +66,17 @@ const findById = async (id: number) => {
     JOIN users u ON e.organizer_id = u.id
     WHERE e.id = $1
     `,
-    [id]
+    [id],
   );
 
   return result.rows[0];
 };
 
- const update = async (id: number, payload: Partial<IEvent>,availableSeats: number) => {
+const update = async (
+  id: number,
+  payload: Partial<IEvent>,
+  availableSeats: number,
+) => {
   const result = await pool.query(
     `
     UPDATE events
@@ -99,13 +103,20 @@ const findById = async (id: number) => {
       payload.price,
       availableSeats,
       id,
-    ]
+    ],
   );
 
   return result.rows[0];
 };
 
-const deleteById = async (id: string) => {};
+const deleteById = async (id: number) => {
+  const result = await pool.query(
+    `
+    DELETE FROM events WHERE id = $1`,
+    [id],
+  );
+  return result;
+};
 
 export const eventRepository = {
   create,

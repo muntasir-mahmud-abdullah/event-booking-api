@@ -24,13 +24,13 @@ const getEvents = async (req: Request, res: Response) => {
 };
 
 const getEventById = async (req: Request, res: Response) => {
-const eventId = Number(req.params.id);
+  const eventId = Number(req.params.id);
 
-if (!Number.isSafeInteger(eventId) || eventId <= 0) {
-  throw new AppError(400, "Invalid event ID");
-}
+  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
   const event = await eventService.getEventById(eventId);
-    return sendResponse(res, {
+  return sendResponse(res, {
     statusCode: 200,
     success: true,
     data: event,
@@ -43,19 +43,32 @@ const updateEvent = async (req: Request, res: Response) => {
   const organizerId = req.user!.id;
 
   if (!Number.isSafeInteger(eventId) || eventId <= 0) {
-  throw new AppError(400, "Invalid event ID");
-}
+    throw new AppError(400, "Invalid event ID");
+  }
 
-  const result = await eventService.updateEvent(req.body,organizerId,eventId);
+  const result = await eventService.updateEvent(req.body, organizerId, eventId);
   sendResponse(res, {
     statusCode: 200,
     success: true,
     data: result,
     message: "Event updated successfully",
-  })
+  });
 };
 
-const deleteEvent = async (req: Request, res: Response) => {};
+const deleteEvent = async (req: Request, res: Response) => {
+  const eventId = Number(req.params.id);
+  const organizerId = req.user!.id;
+  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+  await eventService.deleteEvent(eventId,organizerId);
+  return sendResponse(res,{
+        statusCode:200,
+        success:true,
+        data:null,
+        message:"Event deleted successfully"
+      })
+}
 
 export const eventController = {
   createEvent,
