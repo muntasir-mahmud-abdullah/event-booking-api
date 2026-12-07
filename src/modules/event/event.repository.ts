@@ -31,10 +31,19 @@ const create = async (payload: EventInsertInput) => {
   );
   return result.rows[0];
 };
-const findAll = async () => {
-  const result = await pool.query(`
+const findAll = async (search: string | undefined) => {
+  const result = await pool.query(
+    `
     SELECT * FROM events
-    `);
+    WHERE (
+  $1::text IS NULL
+  OR title ILIKE '%' || $1 || '%'
+  OR description ILIKE '%' || $1 || '%'
+)
+  ORDER BY created_at DESC
+    `,
+    [search ?? null],
+  );
   return result.rows;
 };
 
@@ -118,10 +127,7 @@ const deleteById = async (id: number) => {
   return result.rows[0];
 };
 
-const findByIdForUpdate = async (
-  client: PoolClient,
-  id: number
-) => {
+const findByIdForUpdate = async (client: PoolClient, id: number) => {
   const result = await client.query(
     `
     SELECT *
@@ -129,7 +135,7 @@ const findByIdForUpdate = async (
     WHERE id = $1
     FOR UPDATE
     `,
-    [id]
+    [id],
   );
 
   return result.rows[0];
@@ -137,7 +143,7 @@ const findByIdForUpdate = async (
 const decreaseAvailableSeats = async (
   client: PoolClient,
   eventId: number,
-  ticketsBooked: number
+  ticketsBooked: number,
 ) => {
   const result = await client.query(
     `
@@ -149,7 +155,7 @@ const decreaseAvailableSeats = async (
       AND available_seats >= $1
     RETURNING *
     `,
-    [ticketsBooked, eventId]
+    [ticketsBooked, eventId],
   );
 
   return result.rows[0];
@@ -157,7 +163,7 @@ const decreaseAvailableSeats = async (
 const increaseAvailableSeats = async (
   client: PoolClient,
   eventId: number,
-  ticketsBooked: number
+  ticketsBooked: number,
 ) => {
   const result = await client.query(
     `
@@ -169,7 +175,7 @@ const increaseAvailableSeats = async (
   AND available_seats + $1 <= total_seats
     RETURNING *
     `,
-    [ticketsBooked, eventId]
+    [ticketsBooked, eventId],
   );
 
   return result.rows[0];
@@ -182,5 +188,5 @@ export const eventRepository = {
   deleteById,
   findByIdForUpdate,
   decreaseAvailableSeats,
-  increaseAvailableSeats
+  increaseAvailableSeats,
 };

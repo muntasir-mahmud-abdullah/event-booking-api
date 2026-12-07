@@ -1,9 +1,17 @@
 import AppError from "../../utils/appError";
 import { bookingRepository } from "../booking/booking.repository";
-import type { EventCreateInput, EventInsertInput, EventUpdateInput, IEvent } from "./event.interface";
+import type {
+  EventCreateInput,
+  EventInsertInput,
+  EventUpdateInput,
+  IEvent,
+} from "./event.interface";
 import { eventRepository } from "./event.repository";
 
-const createEvent = async (payload: EventCreateInput, organizerId: number):Promise<IEvent>  => {
+const createEvent = async (
+  payload: EventCreateInput,
+  organizerId: number,
+): Promise<IEvent> => {
   const eventData: EventInsertInput = {
     ...payload,
     organizer_id: organizerId,
@@ -12,12 +20,11 @@ const createEvent = async (payload: EventCreateInput, organizerId: number):Promi
   return await eventRepository.create(eventData);
 };
 
-const getEvents =  async() => {
-  return await eventRepository.findAll();
-  
+const getEvents = (search: string | undefined) => {
+  return eventRepository.findAll(search);
 };
 
-const getEventById =  async(id: number) => {
+const getEventById = async (id: number) => {
   const result = await eventRepository.findById(id);
   if (!result) {
     throw new AppError(404, "event not found");
@@ -31,8 +38,8 @@ const updateEvent = async (
   eventId: number,
 ) => {
   if (Object.keys(payload).length === 0) {
-  throw new AppError(400, "At least one field is required for update");
-}
+    throw new AppError(400, "At least one field is required for update");
+  }
   const event: IEvent = await getEventById(eventId);
   if (event.organizer_id !== organizerId) {
     throw new AppError(403, "forbidden access");
@@ -54,7 +61,7 @@ const updateEvent = async (
     payload,
     newAvailableSeats,
   );
-    if (!result) {
+  if (!result) {
     throw new AppError(404, "event not found");
   }
   return result;
@@ -66,15 +73,11 @@ const deleteEvent = async (eventId: number, organizerId: number) => {
     throw new AppError(403, "forbidden access");
   }
 
-    // 3. Check confirmed bookings
-  const hasConfirmed =
-    await bookingRepository.hasConfirmedBookings(eventId);
+  // 3. Check confirmed bookings
+  const hasConfirmed = await bookingRepository.hasConfirmedBookings(eventId);
 
   if (hasConfirmed) {
-    throw new AppError(
-      400,
-      "Cannot delete an event with confirmed bookings"
-    );
+    throw new AppError(400, "Cannot delete an event with confirmed bookings");
   }
 
   // 4. Delete booking history

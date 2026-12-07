@@ -10,11 +10,17 @@ const authenticate = (req: Request, res: Response, next: NextFunction) => {
   if (!token) {
     throw new AppError(401, "invalid token");
   }
-  const decoded = jwt.verify(token, config.jwt_secret) as JwtPayload;
+  let decoded: string | JwtPayload;
+  try {
+  decoded = jwt.verify(token, config.jwt_secret);
+} catch {
+  throw new AppError(401, "Invalid or expired token");
+}
   if (
     typeof decoded !== "object" ||
     decoded === null ||
-    typeof decoded.id !== "number" ||
+    typeof decoded.id !== "number" || !Number.isSafeInteger(decoded.id) ||
+decoded.id <= 0 ||
     !isValidRole(decoded.role)
   ) {
     throw new AppError(401, "Invalid token payload");

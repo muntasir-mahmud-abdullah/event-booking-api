@@ -14,7 +14,14 @@ const createEvent = async (req: Request, res: Response) => {
 };
 
 const getEvents = async (req: Request, res: Response) => {
-  const events = await eventService.getEvents();
+const searchQuery = req.query.search;
+if(searchQuery !== undefined && typeof searchQuery !== "string"){
+  throw new AppError(400,"Invalid search query")
+}
+const search = searchQuery?.trim() || undefined;
+
+
+  const events = await eventService.getEvents(search);
   return sendResponse(res, {
     statusCode: 200,
     success: true,
