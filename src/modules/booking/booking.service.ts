@@ -92,15 +92,15 @@ const updateBooking = async (id: number, attendeeId: number) => {
     if (booking.attendee_id !== attendeeId) {
       throw new AppError(403, "Forbidden access");
     }
+    if (booking.status !== "confirmed") {
+      throw new AppError(409, "Booking cannot be cancelled");
+    }
     const event = await eventRepository.findByIdForUpdate(
       client,
       booking.event_id,
     );
     if (!event) {
       throw new AppError(404, "Event not found");
-    }
-    if (booking.status !== "confirmed") {
-      throw new AppError(409, "Booking cannot be cancelled");
     }
     if (event.date.getTime() <= Date.now()) {
       throw new AppError(400, "Cannot modify an event that has already passed");

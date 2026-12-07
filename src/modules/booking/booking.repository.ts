@@ -18,7 +18,8 @@ const create = async (
     status
     )
     VALUES ($1, $2, $3, $4,$5)
-    RETURNING *`,
+    RETURNING *
+    `,
     [
       payload.event_id, // $1
       attendeeId, //$2
@@ -48,6 +49,7 @@ const findAll = async (attendeeId: string) => {
         FROM bookings b
     JOIN events e ON b.event_id = e.id
     WHERE b.attendee_id = $1
+    ORDER BY b.created_at DESC
     `,
     [attendeeId],
   );
