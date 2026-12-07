@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { bookingService } from "./booking.service";
 import sendResponse from "../../utils/sendResponse";
+import AppError from "../../utils/appError";
 
 const createBooking = async (req: Request, res: Response) => {
   const result = await bookingService.createBooking(req.body, req.user!.id);
@@ -26,6 +27,9 @@ const getBookings = async (req: Request, res: Response) => {
 
 const updateBooking = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, "Invalid booking ID");
+  }
   const attendeeId = req.user!.id;
   const result = await bookingService.updateBooking(id,attendeeId);
   sendResponse(res,{

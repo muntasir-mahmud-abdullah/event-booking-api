@@ -16,12 +16,12 @@ const createBooking = async (
     !Number.isInteger(payload.tickets_booked) ||
     payload.tickets_booked <= 0
   ) {
-    throw new AppError(400, "Validation Error",[
-  {
-    field: "tickets_booked",
-    message: "Must be a Positive integer",
-  },
-]);
+    throw new AppError(400, "Validation Error", [
+      {
+        field: "tickets_booked",
+        message: "Must be a Positive integer",
+      },
+    ]);
   }
   const client = await pool.connect();
   try {
@@ -99,11 +99,11 @@ const updateBooking = async (id: number, attendeeId: number) => {
     if (!event) {
       throw new AppError(404, "Event not found");
     }
-    if (event.date.getTime() <= Date.now()) {
-      throw new AppError(400, "Cannot modify an event that has already passed");
-    }
     if (booking.status !== "confirmed") {
       throw new AppError(409, "Booking cannot be cancelled");
+    }
+    if (event.date.getTime() <= Date.now()) {
+      throw new AppError(400, "Cannot modify an event that has already passed");
     }
     const result = await bookingRepository.update(client, id);
     const updatedEvent = await eventRepository.increaseAvailableSeats(

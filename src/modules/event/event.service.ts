@@ -72,7 +72,7 @@ const deleteEvent = async (eventId: number, organizerId: number) => {
 
   if (hasConfirmed) {
     throw new AppError(
-      409,
+      400,
       "Cannot delete an event with confirmed bookings"
     );
   }

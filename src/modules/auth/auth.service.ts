@@ -3,7 +3,7 @@ import { isValidRole, type IUser } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 import AppError from "../../utils/appError";
 import jwt from "jsonwebtoken";
-import config from "../../config/env";
+import config, { signOptions } from "../../config/env";
 
 const createUser = async (payload: IUser) => {
   if (!payload.name || !payload.email || !payload.password) {
@@ -32,7 +32,10 @@ const createUser = async (payload: IUser) => {
   return user;
 };
 
-const loginUser = async (payload: IUser) => {
+const loginUser = async (payload: Pick<IUser, "email" | "password">) => {
+  if (!payload.email || !payload.password) {
+    throw new AppError(401, "invalid email or password");
+  }
   const user: IUser = await authRepository.findUserByEmail(payload.email);
   if (!user) {
     throw new AppError(401, "invalid email or password");
@@ -43,9 +46,7 @@ const loginUser = async (payload: IUser) => {
     throw new AppError(401, "invalid email or password");
   }
   const jwtPayload = { id: user.id, role: user.role };
-  const generatedToken = jwt.sign(jwtPayload, config.jwt_secret, {
-    expiresIn: "1d",
-  });
+  const generatedToken = jwt.sign(jwtPayload, config.jwt_secret, signOptions);
   return { token: generatedToken, user };
 };
 
