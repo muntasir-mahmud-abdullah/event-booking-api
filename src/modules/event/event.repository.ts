@@ -154,7 +154,26 @@ const decreaseAvailableSeats = async (
 
   return result.rows[0];
 };
+const increaseAvailableSeats = async (
+  client: PoolClient,
+  eventId: number,
+  ticketsBooked: number
+) => {
+  const result = await client.query(
+    `
+    UPDATE events
+    SET
+      available_seats = available_seats + $1,
+      updated_at = NOW()
+    WHERE id = $2
+  AND available_seats + $1 <= total_seats
+    RETURNING *
+    `,
+    [ticketsBooked, eventId]
+  );
 
+  return result.rows[0];
+};
 export const eventRepository = {
   create,
   findAll,
@@ -162,5 +181,6 @@ export const eventRepository = {
   update,
   deleteById,
   findByIdForUpdate,
-  decreaseAvailableSeats
+  decreaseAvailableSeats,
+  increaseAvailableSeats
 };

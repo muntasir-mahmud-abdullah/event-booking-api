@@ -76,27 +76,52 @@ const getBookings = async (attendeeId: string) => {
   return result;
 };
 
-const updateBooking = async (
-  id: number,
-  attendeeId: number,
-) => {
-  const booking = await bookingRepository.findById(id);
-  if (booking.attendee_id !== attendeeId) {
-    throw new AppError(403, "Forbidden access");
+const updateBooking = async (id: number, attendeeId: number) => {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const booking = await bookingRepository.findByIdForUpdate(client, id);
+    if (!booking) {
+      throw new AppError(404, "Booking not found");
+    }
+    if (booking.attendee_id !== attendeeId) {
+      throw new AppError(403, "Forbidden access");
+    }
+    const event = await eventRepository.findByIdForUpdate(
+      client,
+      booking.event_id,
+    );
+    if (!event) {
+      throw new AppError(404, "Event not found");
+    }
+    if (event.date.getTime() <= Date.now()) {
+      throw new AppError(400, "Cannot modify an event that has already passed");
+    }
+    if (booking.status !== "confirmed") {
+      throw new AppError(409, "Booking cannot be cancelled");
+    }
+    const result = await bookingRepository.update(client, id);
+    const updatedEvent = await eventRepository.increaseAvailableSeats(
+      client,
+      booking.event_id,
+      booking.tickets_booked,
+    );
+
+    if (!updatedEvent) {
+      throw new AppError(409, "Unable to restore event seats");
+    }
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
-  const event = await eventRepository.findById(booking.event_id);
-  if (event.date.getTime() <= Date.now()) {
-    throw new AppError(400, "Cannot modify an event that has already passed");
-  }
-  if (booking.status === "cancelled") {
-    throw new AppError(409, "booking already cancelled");
-  }
-  const result = await bookingRepository.update(id);
-  return result;
 };
 
 export const bookingService = {
   createBooking,
   getBookings,
-  updateBooking
+  updateBooking,
 };

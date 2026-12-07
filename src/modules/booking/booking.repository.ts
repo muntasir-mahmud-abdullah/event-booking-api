@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 import { pool } from "../../config/db";
 import type { IBooking } from "./booking.interface";
+import AppError from "../../utils/appError";
 
 const create = async (
   client: PoolClient,
@@ -60,8 +61,15 @@ const findById = async (id: number) => {
     return result.rows[0];
 };
 
-const update = async (id: number) => {
-    const result = await pool.query(
+const findByIdForUpdate = async (client:PoolClient,id: number) => {
+  const result = await client.query(`
+    SELECT * FROM bookings WHERE id = $1 FOR UPDATE
+    `,[id]);
+    return result.rows[0];
+};
+
+const update = async (client:PoolClient,id: number) => {
+    const result = await client.query(
     `
     UPDATE bookings
     SET
@@ -70,6 +78,9 @@ const update = async (id: number) => {
     WHERE id = $1
     RETURNING *
     `,[id]);
+    if(!result.rows[0] ) {
+      throw new AppError(409,"status update failed")
+    }
     return result.rows[0];
 };
 
@@ -108,6 +119,7 @@ export const bookingRepository = {
   create,
   findAll,
   findById,
+  findByIdForUpdate,
   update,
   deleteById,
   hasConfirmedBookings,
