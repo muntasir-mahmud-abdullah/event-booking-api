@@ -1,7 +1,12 @@
+export type TErrorDetail = {
+  field: string;
+  message: string;
+};
+
+
 class AppError extends Error {
-    constructor(public statuscode: number, message: string) {
+    constructor(public statusCode: number, message: string,public errors?: TErrorDetail[]) {
         super(message);
-        this.statuscode = statuscode;
         this.name = "AppError"
     }
 }

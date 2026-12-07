@@ -16,7 +16,12 @@ const createBooking = async (
     !Number.isInteger(payload.tickets_booked) ||
     payload.tickets_booked <= 0
   ) {
-    throw new AppError(400, "Ticket quantity must be a positive integer");
+    throw new AppError(400, "Validation Error",[
+  {
+    field: "tickets_booked",
+    message: "Must be a Positive integer",
+  },
+]);
   }
   const client = await pool.connect();
   try {

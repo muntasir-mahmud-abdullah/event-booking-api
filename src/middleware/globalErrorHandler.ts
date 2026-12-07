@@ -9,15 +9,18 @@ const globalErrorHandler = (
 ) => {
   let statusCode = 500;
   let message = "Internal Server Error";
+   let errors;
 
   if (err instanceof AppError) {
-    statusCode = err.statuscode;
+    statusCode = err.statusCode;
     message = err.message;
+    errors = err.errors;
   }
 
-  res.status(statusCode).json({
+  return res.status(statusCode).json({
     success: false,
     message,
+    ...(errors && {errors})
   });
 };
 
