@@ -93,7 +93,7 @@ const updateBooking = async (id: number, attendeeId: number) => {
       throw new AppError(403, "Forbidden access");
     }
     if (booking.status !== "confirmed") {
-      throw new AppError(409, "Booking cannot be cancelled");
+      throw new AppError(409, "Booking is already cancelled");
     }
     const event = await eventRepository.findByIdForUpdate(
       client,
