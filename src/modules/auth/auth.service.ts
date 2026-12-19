@@ -33,18 +33,24 @@ const createUser = async (payload: IUser) => {
 };
 
 const loginUser = async (payload: Pick<IUser, "email" | "password">) => {
+  //? User submits email and password.
   if (!payload.email || !payload.password) {
     throw new AppError(401, "invalid email or password");
   }
+
+  //? Retrieve user from PostgreSQL
   const user: IUser = await authRepository.findUserByEmail(payload.email);
   if (!user) {
     throw new AppError(401, "invalid email or password");
   }
 
+  //? Compare password using bcrypt.
   const vaildPassword = await bcrypt.compare(payload.password, user.password);
   if (!vaildPassword) {
     throw new AppError(401, "invalid email or password");
   }
+
+  //! If valid, generate JWT using jsonwebtoken .
   const jwtPayload = { id: user.id, role: user.role };
   const generatedToken = jwt.sign(jwtPayload, config.jwt_secret, signOptions);
   return { token: generatedToken, user };

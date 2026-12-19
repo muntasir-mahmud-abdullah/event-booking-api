@@ -3,3 +3,7 @@ node_modules
 .env
 event-booking-api.zip
 .vercel
+TECHNICAL_VIDEO_GUIDE.md
+JWT.md
+JWT_Security.md
+ceh.md

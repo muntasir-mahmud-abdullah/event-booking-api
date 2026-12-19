@@ -7,7 +7,7 @@ EventHive is a RESTful backend for community event management and ticket booking
 - **GitHub repository:** https://github.com/muntasir-mahmud-abdullah/event-booking-api
 - **Live API:** https://event-booking-api-delta.vercel.app/
 - **API base URL:** https://event-booking-api-delta.vercel.app/api/v1
-- **Technical walkthrough:** Add the public video link after recording.
+- **Technical walkthrough:** https://drive.google.com/file/d/1CwSuR7YU8dp_CsSUrjlaownlTEVw5lHk/view?usp=sharing , https://drive.google.com/file/d/11p2gaZw_e75E8yf64-4tr17yyCsQXrYG/view?usp=sharing
 
 ## Features
 

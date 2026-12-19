@@ -1,3 +1,4 @@
+//? Extract token using extractToken() .
 const extractToken = (authorization: string | undefined) => {
   if (authorization?.startsWith("Bearer ")) {
     const token = authorization.slice(7);
